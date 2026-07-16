@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Módulo de inventario · Herramienta de control, gestión e infraestructura tecnológica</title>
+<style>
+  :root{
+    --imss-green:#006657;
+    --imss-green-dark:#04342c;
+    --imss-green-bg:#e1f5ee;
+    --imss-gold:#BC955C;
+    --imss-gold-bg:#f4ead9;
+    --red:#A32D2D;
+    --red-bg:#FCEBEB;
+    --amber-bg:#FAEEDA;
+    --amber-text:#412402;
+    --green-bg:#EAF3DE;
+    --green-text:#173404;
+    --blue-bg:#E6F1FB;
+    --blue-text:#042C53;
+    --gray-bg:#F1EFE8;
+    --gray-text:#2C2C2A;
+
+    --bg-page:#f4f3ef;
+    --bg-surface:#ffffff;
+    --bg-surface-2:#f7f6f2;
+    --text-primary:#1c1c1a;
+    --text-secondary:#5f5e5a;
+    --text-muted:#8a8983;
+    --border:#e2e0d8;
+    --border-strong:#c9c7bc;
+    --radius:8px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    font-family:var(--font-sans);
+    background:var(--bg-page);
+    color:var(--text-primary);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .app{
+    max-width:1100px;
+    margin:0 auto;
+    padding:0 0 48px;
+  }
+
+  header.topbar{
+    background:var(--imss-green);
+    padding:14px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  header.topbar .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  header.topbar .logo{
+    width:36px; height:36px;
+    border-radius:6px;
+    background:#ffffff;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:600; font-size:13px; color:var(--imss-green);
+    flex-shrink:0;
+  }
+  header.topbar h1{
+    margin:0; font-size:15px; font-weight:600; color:#ffffff;
+  }
+  header.topbar p{
+    margin:0; font-size:12px; color:#dff2ea;
+  }
+  header.topbar .user{
+    display:flex; align-items:center; gap:8px;
+    color:#dff2ea; font-size:13px;
+  }
+
+  nav.tabs{
+    display:flex;
+    gap:4px;
+    background:var(--bg-surface);
+    border-bottom:1px solid var(--border);
+    padding:0 24px;
+    overflow-x:auto;
+  }
+  nav.tabs button{
+    appearance:none;
+    border:none;
+    background:transparent;
+    padding:14px 16px;
+    font-size:13px;
+    font-weight:500;
+    color:var(--text-secondary);
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+    white-space:nowrap;
+    display:flex; align-items:center; gap:6px;
+  }
+  nav.tabs button:hover{ color:var(--text-primary); }
+  nav.tabs button.active{
+    color:var(--imss-green-dark);
+    border-bottom-color:var(--imss-green);
+  }
+
+  main{ padding:20px 24px; }
+  .view{ display:none; }
+  .view.active{ display:block; animation:fadeIn .15s ease; }
+  @keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+
+  h2.section-title{
+    font-size:16px; font-weight:600; margin:0 0 14px;
+  }
+
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(4, minmax(0,1fr));
+    gap:12px;
+    margin-bottom:18px;
+  }
+  .stat-card{
+    background:var(--bg-surface-2);
+    border-radius:var(--radius);
+    padding:14px 16px;
+  }
+  .stat-card.accent{ background:var(--imss-green-bg); }
+  .stat-card p.label{ margin:0 0 4px; font-size:12px; color:var(--text-secondary); }
+  .stat-card.accent p.label{ color:var(--imss-green-dark); }
+  .stat-card p.value{ margin:0; font-size:22px; font-weight:600; }
+  .stat-card.accent p.value{ color:var(--imss-green-dark); }
+
+  .toolbar{
+    display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+    margin-bottom:14px;
+  }
+  .toolbar input[type="text"], .toolbar select{ flex:1; min-width:160px; }
+  .toolbar .grow{ flex:2; min-width:220px; }
+
+  input, select, textarea, button{
+    font-family:var(--font-sans);
+    font-size:14px;
+    border-radius:var(--radius);
+  }
+  input[type="text"], input[type="date"], select, textarea{
+    border:1px solid var(--border);
+    background:#fff;
+    color:var(--text-primary);
+    padding:8px 10px;
+    height:36px;
+    width:100%;
+  }
+  textarea{ height:auto; resize:vertical; }
+  input:focus, select:focus, textarea:focus{
+    outline:none;
+    border-color:var(--imss-green);
+    box-shadow:0 0 0 3px var(--imss-green-bg);
+  }
+  label{ display:block; font-size:12px; color:var(--text-secondary); margin-bottom:4px; }
+  .req{ color:var(--red); }
+
+  button{
+    border:1px solid var(--border-strong);
+    background:#fff;
+    color:var(--text-primary);
+    padding:8px 14px;
+    cursor:pointer;
+    transition:background .1s ease;
+  }
+  button:hover{ background:var(--bg-surface-2); }
+  button:active{ transform:scale(0.98); }
+  button.primary{
+    background:var(--imss-green);
+    border-color:var(--imss-green);
+    color:#fff;
+  }
+  button.primary:hover{ background:var(--imss-green-dark); border-color:var(--imss-green-dark); }
+  button.danger{
+    background:var(--red);
+    border-color:var(--red);
+    color:#fff;
+  }
+  button.danger:hover{ filter:brightness(0.92); }
+  button.icon-btn{
+    border:none; background:transparent; padding:4px; color:var(--text-secondary);
+  }
+  button.icon-btn:hover{ color:var(--text-primary); background:var(--bg-surface-2); }
+
+  .card{
+    background:var(--bg-surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+    overflow:hidden;
+  }
+  .card-header{
+    padding:12px 20px;
+  }
+  .card-header.green{ background:var(--imss-green); }
+  .card-header.red{ background:var(--red); }
+  .card-header p.title{ margin:0; font-size:14px; font-weight:600; color:#fff; }
+  .card-header p.sub{ margin:0; font-size:12px; color:rgba(255,255,255,.85); }
+  .card-body{ padding:18px 20px; }
+
+  .table-wrap{ overflow-x:auto; }
+  table{ width:100%; border-collapse:collapse; font-size:13px; min-width:640px; }
+  thead th{
+    text-align:left; padding:8px 6px; color:var(--text-secondary);
+    font-weight:600; border-bottom:1px solid var(--border);
+    font-size:12px; text-transform:uppercase; letter-spacing:.02em;
+  }
+  tbody td{ padding:10px 6px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  tbody tr:hover{ background:var(--bg-surface-2); }
+
+  .badge{
+    font-size:12px; padding:3px 10px; border-radius:var(--radius);
+    display:inline-block; white-space:nowrap;
+  }
+
+  .form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+  .form-grid .full{ grid-column:1 / -1; }
+
+  .alert{
+    border-radius:var(--radius); padding:10px 12px; margin-bottom:14px;
+    display:flex; align-items:flex-start; gap:8px; font-size:13px;
+  }
+  .alert.warn{ background:var(--amber-bg); color:var(--amber-text); }
+  .alert.ok{ background:var(--green-bg); color:var(--green-text); }
+  .alert .actions{ display:flex; gap:8px; margin-top:8px; }
+  .alert .actions button{ padding:4px 12px; font-size:12px; }
+
+  .trace-box{
+    background:var(--bg-surface-2); border-radius:var(--radius); padding:12px; margin-bottom:16px;
+  }
+  .trace-box .trace-label{
+    margin:0 0 8px; font-size:11px; color:var(--text-muted);
+    display:flex; align-items:center; gap:6px;
+  }
+  .trace-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:13px; }
+  .trace-grid .k{ margin:0 0 2px; font-size:11px; color:var(--text-muted); }
+  .trace-grid .v{ margin:0; color:var(--text-secondary); }
+
+  .form-actions{ display:flex; justify-content:flex-end; gap:8px; }
+
+  .checkbox-row{
+    display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-primary);
+    margin-bottom:16px; cursor:pointer;
+  }
+  .checkbox-row input{ width:auto; height:auto; }
+
+  .timeline-toolbar{
+    display:flex; align-items:flex-end; gap:10px; margin-bottom:16px; flex-wrap:wrap;
+  }
+  .timeline-toolbar .field{ display:flex; flex-direction:column; }
+  .timeline-toolbar .count{ margin-left:auto; font-size:12px; color:var(--text-muted); }
+
+  .timeline-row{ display:flex; gap:12px; }
+  .timeline-dot{
+    width:28px; height:28px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .timeline-line{ width:1px; flex:1; background:var(--border); margin-top:4px; }
+  .timeline-content{ flex:1; padding-bottom:16px; }
+  .timeline-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .timeline-top .accion{ margin:0; font-size:13px; font-weight:600; }
+  .timeline-top .fecha{ margin:0; font-size:11px; color:var(--text-muted); white-space:nowrap; }
+  .timeline-desc{ margin:4px 0 4px; font-size:13px; color:var(--text-secondary); }
+  .timeline-meta{ margin:0; font-size:11px; color:var(--text-muted); }
+
+  .empty-msg{ font-size:13px; color:var(--text-muted); text-align:center; padding:24px 0; }
+
+  .helper-note{
+    display:flex; align-items:center; gap:8px; font-size:11px; color:var(--text-muted); margin-bottom:16px;
+  }
+
+  @media (max-width: 760px){
+    .stat-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+    .form-grid{ grid-template-columns:1fr; }
+    main{ padding:16px; }
+    header.topbar{ padding:12px 16px; }
+    nav.tabs{ padding:0 8px; }
+  }
+
+  @media (max-width: 480px){
+    .stat-grid{ grid-template-columns:1fr 1fr; }
+    header.topbar h1{ font-size:13px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">IMSS</div>
+      <div>
+        <h1>Herramienta de control, gestión e infraestructura tecnológica</h1>
+        <p>Módulo de inventario</p>
+      </div>
+    </div>
+    <div class="user"><span data-icon="user"></span> Aux. de soporte técnico</div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-view="dashboard"><span data-icon="list-details"></span> Inventario</button>
+    <button class="tab-btn" data-view="alta"><span data-icon="plus"></span> Alta</button>
+    <button class="tab-btn" data-view="actualizacion"><span data-icon="edit"></span> Actualización</button>
+    <button class="tab-btn" data-view="baja"><span data-icon="trash"></span> Baja</button>
+    <button class="tab-btn" data-view="historial"><span data-icon="history"></span> Historial</button>
+  </nav>
+
+  <main>
+
+    <!-- ===================== DASHBOARD ===================== -->
+    <section id="view-dashboard" class="view active">
+      <div class="stat-grid">
+        <div class="stat-card accent"><p class="label">Equipos activos</p><p class="value">1,248</p></div>
+        <div class="stat-card"><p class="label">En revisión</p><p class="value">37</p></div>
+        <div class="stat-card"><p class="label">Solicitados</p><p class="value">12</p></div>
+        <div class="stat-card"><p class="label">Bajas del mes</p><p class="value">5</p></div>
+      </div>
+
+      <div class="toolbar">
+        <input id="search-input" type="text" class="grow" placeholder="Buscar por serie, inventario, unidad o responsable" />
+        <select id="filter-unidad">
+          <option value="">Todas las unidades</option>
+          <option>Hospital General</option>
+          <option>UMF 1</option>
+          <option>UMF 12</option>
+        </select>
+        <select id="filter-estado">
+          <option value="">Todos los estados</option>
+          <option>Activo</option>
+          <option>Actualizado</option>
+          <option>En revisión</option>
+          <option>Solicitado</option>
+          <option>Desactivado</option>
+        </select>
+        <button class="primary" onclick="goToView('alta')"><span data-icon="plus"></span> Alta de equipo</button>
+      </div>
+
+      <div id="dashboard-alert"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No. serie / inventario</th>
+              <th>Equipo</th>
+              <th>Unidad médica</th>
+              <th>Responsable</th>
+              <th>Estado</th>
+              <th>Última revisión</th>
+              <th style="text-align:right;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== ALTA ===================== -->
+    <section id="view-alta" class="view">
+      <div class="card">
+        <div class="card-header green">
+          <p class="title">Alta / solicitud de ingreso de equipo</p>
+          <p class="sub">Nuevo registro de inventario</p>
+        </div>
+        <div class="card-body">
+          <div id="alta-alert"></div>
+
+          <div class="form-grid">
+            <div>
+              <label>Número de serie <span class="req">*</span></label>
+              <input id="alta-serie" type="text" placeholder="Ej. SN-53102" />
+            </div>
+            <div>
+              <label>Número de inventario <span class="req">*</span></label>
+              <input id="alta-inv" type="text" placeholder="Ej. INV-1310" />
+            </div>
+            <div>
+              <label>Tipo de equipo</label>
+              <select id="alta-tipo">
+                <option>PC de escritorio</option>
+                <option>Laptop</option>
+                <option>Impresora</option>
+                <option>Monitor</option>
+                <option>No-break</option>
+                <option>Escáner</option>
+                <option>Otro</option>
+              </select>
+            </div>
+            <div>
+              <label>Marca / modelo</label>
+              <input id="alta-marca" type="text" placeholder="Ej. HP ProDesk 400" />
+            </div>
+            <div>
+              <label>Unidad médica solicitante <span class="req">*</span></label>
+              <select id="alta-unidad">
+                <option value="">Selecciona una unidad</option>
+                <option>Hospital General</option>
+                <option>UMF 1</option>
+                <option>UMF 12</option>
+              </select>
+            </div>
+            <div>
+              <label>Área solicitante <span class="req">*</span></label>
+              <input id="alta-area" type="text" placeholder="Ej. Consulta externa" />
+            </div>
+            <div>
+              <label>Responsable propuesto <span class="req">*</span></label>
+              <input id="alta-responsable" type="text" placeholder="Nombre o matrícula" />
+            </div>
+            <div>
+              <label>Motivo del alta <span class="req">*</span></label>
+              <select id="alta-motivo">
+                <option value="">Selecciona un motivo</option>
+                <option>Equipo nuevo</option>
+                <option>Sustitución</option>
+                <option>Reasignación</option>
+              </select>
+            </div>
+            <div class="full">
+              <label>Observaciones</label>
+              <textarea id="alta-obs" rows="2"></textarea>
+            </div>
+          </div>
+
+          <label class="checkbox-row">
+            <input id="alta-resguardo" type="checkbox" checked />
+            Generar solicitud de resguardo para este equipo
+          </label>
+
+          <div class="trace-box">
+            <p class="trace-label"><span data-icon="lock"></span> Trazabilidad del movimiento (generada por el sistema, no editable)</p>
+            <div class="trace-grid">
+              <div><p class="k">Usuario</p><p class="v">aux.torres.a</p></div>
+              <div><p class="k">Fecha y hora</p><p class="v" id="alta-fecha"></p></div>
+              <div><p class="k">Acción</p><p class="v">Alta / solicitud de ingreso</p></div>
+              <div><p class="k">Folio de movimiento</p><p class="v" id="alta-folio"></p></div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button onclick="clearAlta(); goToView('dashboard')">Cancelar</button>
+            <button class="primary" onclick="guardarAlta()">Registrar alta</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ACTUALIZACION ===================== -->
+    <section id="view-actualizacion" class="view">
+      <div class="card">
+        <div class="card-header green">
+          <p class="title">Actualización con cambios · equipo</p>
+          <p class="sub" id="act-subtitle">SN-48213 / INV-1092</p>
+        </div>
+        <div class="card-body">
+          <div id="act-alert"></div>
+
+          <div class="form-grid">
+            <div>
+              <label>Número de serie</label>
+              <input id="act-serie" type="text" value="SN-48213" />
+            </div>
+            <div>
+              <label>Número de inventario</label>
+              <input id="act-inv" type="text" value="INV-1092" />
+            </div>
+            <div>
+              <label>Tipo de equipo</label>
+              <select id="act-tipo">
+                <option selected>PC de escritorio</option>
+                <option>Laptop</option>
+                <option>Impresora</option>
+                <option>Monitor</option>
+                <option>No-break</option>
+                <option>Escáner</option>
+              </select>
+            </div>
+            <div>
+              <label>Marca / modelo</label>
+              <input id="act-marca" type="text" value="Dell OptiPlex 3090" />
+            </div>
+            <div>
+              <label>Unidad médica</label>
+              <select id="act-unidad">
+                <option selected>Hospital General</option>
+                <option>UMF 1</option>
+                <option>UMF 12</option>
+              </select>
+            </div>
+            <div>
+              <label>Área</label>
+              <input id="act-area" type="text" value="Urgencias" />
+            </div>
+            <div class="full">
+              <label>Ubicación física</label>
+              <input id="act-ubicacion" type="text" value="Planta baja, consultorio 3" />
+            </div>
+            <div>
+              <label>Responsable</label>
+              <input id="act-responsable" type="text" value="L. Martínez" />
+            </div>
+            <div>
+              <label>Estatus del equipo</label>
+              <select id="act-estatus">
+                <option selected>Activo</option>
+                <option>Actualizado</option>
+                <option>En revisión</option>
+                <option>Solicitado</option>
+                <option>Desactivado</option>
+                <option>Baja</option>
+              </select>
+            </div>
+            <div class="full">
+              <label>Motivo del cambio</label>
+              <input id="act-motivo" type="text" placeholder="Cambio de área, responsable o ubicación" />
+            </div>
+            <div class="full">
+              <label>Observaciones</label>
+              <textarea id="act-obs" rows="2"></textarea>
+            </div>
+          </div>
+
+          <div class="trace-box">
+            <p class="trace-label"><span data-icon="lock"></span> Trazabilidad del movimiento (generada por el sistema, no editable)</p>
+            <div class="trace-grid">
+              <div><p class="k">Usuario</p><p class="v">aux.martinez.l</p></div>
+              <div><p class="k">Fecha y hora</p><p class="v" id="act-fecha"></p></div>
+              <div><p class="k">Acción</p><p class="v">Actualización con cambios</p></div>
+              <div><p class="k">Folio de movimiento</p><p class="v" id="act-folio"></p></div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button onclick="goToView('dashboard')">Cancelar</button>
+            <button class="primary" onclick="guardarActualizacion()">Guardar registro</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== BAJA ===================== -->
+    <section id="view-baja" class="view">
+      <div class="card">
+        <div class="card-header red">
+          <p class="title">Baja / desactivación de equipo</p>
+          <p class="sub" id="baja-subtitle">SN-11245 / INV-0754</p>
+        </div>
+        <div class="card-body">
+          <div id="baja-alert"></div>
+
+          <div class="trace-box" style="margin-bottom:16px;">
+            <div class="trace-grid">
+              <div><p class="k">Equipo</p><p class="v" id="baja-equipo">No-break</p></div>
+              <div><p class="k">Unidad médica</p><p class="v" id="baja-unidad">Hospital General</p></div>
+              <div><p class="k">Área</p><p class="v" id="baja-area">Terapia intensiva</p></div>
+              <div><p class="k">Estado actual</p><p class="v" id="baja-estado"><span class="badge" style="background:var(--gray-bg); color:var(--gray-text);">Desactivado</span></p></div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <label>Motivo de baja <span class="req">*</span></label>
+            <select id="baja-motivo">
+              <option value="">Selecciona un motivo</option>
+              <option>Daño</option>
+              <option>Siniestro</option>
+              <option>Robo</option>
+              <option>Extravío</option>
+              <option>Sustitución</option>
+              <option>Obsolescencia</option>
+              <option>Otro motivo autorizado</option>
+            </select>
+          </div>
+
+          <div id="baja-evidencia-wrap" style="display:none; margin-bottom:14px;">
+            <label>Evidencia o folio de seguimiento <span class="req">*</span></label>
+            <input id="baja-evidencia" type="text" placeholder="Número de folio o referencia del reporte" />
+          </div>
+
+          <div style="margin-bottom:16px;">
+            <label>Observaciones</label>
+            <textarea id="baja-obs" rows="2"></textarea>
+          </div>
+
+          <div class="trace-box">
+            <p class="trace-label"><span data-icon="lock"></span> Trazabilidad del movimiento (generada por el sistema, no editable)</p>
+            <div class="trace-grid">
+              <div><p class="k">Usuario</p><p class="v">aux.islas.m</p></div>
+              <div><p class="k">Fecha y hora</p><p class="v" id="baja-fecha"></p></div>
+              <div><p class="k">Acción</p><p class="v">Baja / desactivación</p></div>
+              <div><p class="k">Folio de movimiento</p><p class="v" id="baja-folio"></p></div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button onclick="goToView('dashboard')">Cancelar</button>
+            <button class="danger" onclick="guardarBaja()">Registrar baja</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== HISTORIAL ===================== -->
+    <section id="view-historial" class="view">
+      <div class="card">
+        <div class="card-header green">
+          <p class="title">Historial del activo</p>
+          <p class="sub" id="hist-subtitle">SN-48213 / INV-1092 · PC de escritorio</p>
+        </div>
+        <div class="card-body">
+          <div class="helper-note"><span data-icon="lock"></span> Registro histórico no editable. Solo se agregan nuevos movimientos.</div>
+
+          <div class="timeline-toolbar">
+            <div class="field"><label>Desde</label><input id="hist-desde" type="date" /></div>
+            <div class="field"><label>Hasta</label><input id="hist-hasta" type="date" /></div>
+            <button onclick="limpiarFiltroHistorial()">Limpiar filtro</button>
+            <p class="count" id="hist-count"></p>
+          </div>
+
+          <div id="timeline"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  const ICON_PATHS = {
+    'user': '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    'list-details': '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    'plus': '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    'edit': '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+    'trash': '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>',
+    'history': '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    'lock': '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    'alert-triangle': '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+    'check': '<polyline points="20 6 9 17 4 12"/>',
+    'tool': '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'
+  };
+  function icon(name, size){
+    size = size || 16;
+    const path = ICON_PATHS[name] || '';
+    return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; flex-shrink:0;">${path}</svg>`;
+  }
+  function hydrateIcons(root){
+    (root || document).querySelectorAll('[data-icon]').forEach(el => {
+      if (el.dataset.hydrated) return;
+      el.innerHTML = icon(el.dataset.icon, el.dataset.size ? Number(el.dataset.size) : 16);
+      el.dataset.hydrated = '1';
+    });
+  }
+</script>
+<script>
+  const inventario = [
+    {serie:"SN-48213", inv:"INV-1092", equipo:"PC de escritorio", marca:"Dell OptiPlex 3090", unidad:"Hospital General", area:"Urgencias", ubicacion:"Planta baja, consultorio 3", resp:"L. Martínez", estado:"Activo", fecha:"12/07/2026"},
+    {serie:"SN-77190", inv:"INV-1105", equipo:"Laptop", marca:"Lenovo ThinkPad T14", unidad:"UMF 12", area:"Administración", ubicacion:"Piso 2, oficina 5", resp:"J. Ramírez", estado:"En revisión", fecha:"08/07/2026"},
+    {serie:"SN-30021", inv:"INV-0987", equipo:"Impresora", marca:"HP LaserJet Pro", unidad:"UMF 1", area:"Consulta externa", ubicacion:"Módulo 4", resp:"A. Torres", estado:"Solicitado", fecha:"—"},
+    {serie:"SN-11245", inv:"INV-0754", equipo:"No-break", marca:"APC Smart-UPS", unidad:"Hospital General", area:"Terapia intensiva", ubicacion:"Cuarto de equipos", resp:"M. Islas", estado:"Desactivado", fecha:"29/06/2026"},
+    {serie:"SN-90876", inv:"INV-1201", equipo:"Monitor", marca:"Samsung 24\"", unidad:"UMF 12", area:"Archivo clínico", ubicacion:"Planta alta, archivo", resp:"D. Pérez", estado:"Actualizado", fecha:"14/07/2026"},
+  ];
+
+  const estadoStyle = {
+    "Activo": {bg:"var(--green-bg)", text:"var(--green-text)"},
+    "Actualizado": {bg:"var(--imss-green-bg)", text:"var(--imss-green-dark)"},
+    "En revisión": {bg:"var(--amber-bg)", text:"var(--amber-text)"},
+    "Solicitado": {bg:"var(--blue-bg)", text:"var(--blue-text)"},
+    "Desactivado": {bg:"var(--gray-bg)", text:"var(--gray-text)"},
+    "Baja": {bg:"var(--red-bg)", text:"var(--red)"}
+  };
+
+  function renderInventoryTable(){
+    const term = document.getElementById('search-input').value.trim().toLowerCase();
+    const unidad = document.getElementById('filter-unidad').value;
+    const estado = document.getElementById('filter-estado').value;
+
+    const filtrado = inventario.filter(r => {
+      if (unidad && r.unidad !== unidad) return false;
+      if (estado && r.estado !== estado) return false;
+      if (term){
+        const haystack = (r.serie + " " + r.inv + " " + r.unidad + " " + r.resp).toLowerCase();
+        if (!haystack.includes(term)) return false;
+      }
+      return true;
+    });
+
+    const tbody = document.getElementById('inventory-tbody');
+    tbody.innerHTML = '';
+
+    if (filtrado.length === 0){
+      tbody.innerHTML = '<tr><td colspan="7" class="empty-msg">No se encontraron equipos con estos filtros.</td></tr>';
+      return;
+    }
+
+    filtrado.forEach(r => {
+      const s = estadoStyle[r.estado] || estadoStyle["Activo"];
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${r.serie} / ${r.inv}</td>
+        <td>${r.equipo}</td>
+        <td>${r.unidad}</td>
+        <td>${r.resp}</td>
+        <td><span class="badge" style="background:${s.bg}; color:${s.text};">${r.estado}</span></td>
+        <td>${r.fecha}</td>
+        <td style="text-align:right; white-space:nowrap;">
+          <button class="icon-btn" title="Alta (basada en este equipo)" onclick="irAlta('${r.serie}')"><span data-icon="plus"></span></button>
+          <button class="icon-btn" title="Actualización con cambios" onclick="irActualizar('${r.serie}')"><span data-icon="edit"></span></button>
+          <button class="icon-btn" title="Actualización sin cambios" onclick="actualizarSinCambios('${r.serie}')"><span data-icon="check"></span></button>
+          <button class="icon-btn" title="Baja / desactivación" style="color:var(--red);" onclick="irBaja('${r.serie}')"><span data-icon="trash"></span></button>
+          <button class="icon-btn" title="Historial" onclick="verHistorial('${r.serie}')"><span data-icon="history"></span></button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.getElementById('search-input').addEventListener('input', renderInventoryTable);
+  document.getElementById('filter-unidad').addEventListener('change', renderInventoryTable);
+  document.getElementById('filter-estado').addEventListener('change', renderInventoryTable);
+
+  function irAlta(serieBase){
+    const eq = inventario.find(r => r.serie === serieBase);
+    clearAlta();
+    if (eq){
+      // Se precargan los datos descriptivos del equipo de referencia; serie e inventario
+      // quedan en blanco porque un alta siempre requiere un número de serie/inventario nuevo (RN-INV-02).
+      document.getElementById('alta-tipo').value = eq.equipo;
+      document.getElementById('alta-marca').value = eq.marca || '';
+      document.getElementById('alta-unidad').value = eq.unidad;
+      document.getElementById('alta-area').value = eq.area || '';
+      document.getElementById('alta-motivo').value = 'Sustitución';
+      document.getElementById('alta-obs').value = `Alta generada a partir del equipo de referencia ${eq.serie} / ${eq.inv}.`;
+      document.getElementById('alta-alert').innerHTML = alertHtmlWarn(`Completa el número de serie y de inventario nuevos. Los demás campos se precargaron a partir de ${eq.serie} / ${eq.inv}.`);
+    }
+    goToView('alta');
+  }
+
+  function irActualizar(serie){
+    const eq = inventario.find(r => r.serie === serie);
+    if (eq){
+      document.getElementById('act-subtitle').textContent = eq.serie + " / " + eq.inv;
+      document.getElementById('act-serie').value = eq.serie;
+      document.getElementById('act-inv').value = eq.inv;
+      document.getElementById('act-tipo').value = eq.equipo;
+      document.getElementById('act-marca').value = eq.marca || '';
+      document.getElementById('act-unidad').value = eq.unidad;
+      document.getElementById('act-area').value = eq.area || '';
+      document.getElementById('act-ubicacion').value = eq.ubicacion || '';
+      document.getElementById('act-responsable').value = eq.resp;
+      document.getElementById('act-estatus').value = eq.estado;
+      document.getElementById('act-motivo').value = '';
+      document.getElementById('act-obs').value = '';
+      document.getElementById('act-alert').innerHTML = '';
+      document.getElementById('act-fecha').textContent = fechaHoyTexto();
+      document.getElementById('act-folio').textContent = folioAleatorio();
+    }
+    goToView('actualizacion');
+  }
+
+  function actualizarSinCambios(serie){
+    const eq = inventario.find(r => r.serie === serie);
+    if (!eq) return;
+    const folio = folioAleatorio();
+    const fecha = fechaHoyTexto();
+    document.getElementById('dashboard-alert').innerHTML = alertHtmlOk(
+      `Actualización sin cambios registrada para ${eq.serie} / ${eq.inv}. Se confirma la revisión sin modificaciones. Folio ${folio}, ${fecha}.`
+    );
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function irBaja(serie){
+    const eq = inventario.find(r => r.serie === serie);
+    if (eq){
+      document.getElementById('baja-subtitle').textContent = eq.serie + " / " + eq.inv;
+      document.getElementById('baja-equipo').textContent = eq.equipo;
+      document.getElementById('baja-unidad').textContent = eq.unidad;
+      document.getElementById('baja-area').textContent = eq.area || '—';
+      const s = estadoStyle[eq.estado] || estadoStyle["Activo"];
+      document.getElementById('baja-estado').innerHTML = `<span class="badge" style="background:${s.bg}; color:${s.text};">${eq.estado}</span>`;
+      document.getElementById('baja-motivo').value = '';
+      document.getElementById('baja-evidencia').value = '';
+      document.getElementById('baja-evidencia-wrap').style.display = 'none';
+      document.getElementById('baja-obs').value = '';
+      document.getElementById('baja-alert').innerHTML = '';
+      document.getElementById('baja-fecha').textContent = fechaHoyTexto();
+      document.getElementById('baja-folio').textContent = folioAleatorio();
+    }
+    goToView('baja');
+  }
+
+  function verHistorial(serie){
+    const eq = inventario.find(r => r.serie === serie);
+    if (eq){
+      document.getElementById('hist-subtitle').textContent = `${eq.serie} / ${eq.inv} · ${eq.equipo}`;
+      limpiarFiltroHistorial(serie);
+    }
+    goToView('historial');
+  }
+
+  // ---------- navegación entre vistas ----------
+  function goToView(name){
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => goToView(btn.dataset.view));
+  });
+
+  // ---------- utilidades de folio / fecha ----------
+  function folioAleatorio(){
+    return 'MOV-2026-' + Math.floor(10000 + Math.random()*89999);
+  }
+  function fechaHoyTexto(){
+    const d = new Date();
+    const pad = n => String(n).padStart(2,'0');
+    return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  document.getElementById('alta-fecha').textContent = fechaHoyTexto();
+  document.getElementById('alta-folio').textContent = folioAleatorio();
+  document.getElementById('act-fecha').textContent = fechaHoyTexto();
+  document.getElementById('act-folio').textContent = folioAleatorio();
+  document.getElementById('baja-fecha').textContent = fechaHoyTexto();
+  document.getElementById('baja-folio').textContent = folioAleatorio();
+
+  // ---------- ALTA ----------
+  const seriesExistentes = inventario.map(r => r.serie);
+
+  function alertHtmlWarn(msg){
+    return `<div class="alert warn">${icon('alert-triangle',16)}<p style="margin:0;">${msg}</p></div>`;
+  }
+  function alertHtmlOk(msg){
+    return `<div class="alert ok"><span data-icon="check"></span><p style="margin:0;">${msg}</p></div>`;
+  }
+
+  function clearAlta(){
+    ['alta-serie','alta-inv','alta-marca','alta-area','alta-responsable','alta-obs'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('alta-unidad').value = '';
+    document.getElementById('alta-motivo').value = '';
+    document.getElementById('alta-alert').innerHTML = '';
+  }
+
+  function guardarAlta(){
+    const serie = document.getElementById('alta-serie').value.trim();
+    const inv = document.getElementById('alta-inv').value.trim();
+    const unidad = document.getElementById('alta-unidad').value;
+    const area = document.getElementById('alta-area').value.trim();
+    const responsable = document.getElementById('alta-responsable').value.trim();
+    const motivo = document.getElementById('alta-motivo').value;
+    const resguardo = document.getElementById('alta-resguardo').checked;
+    const box = document.getElementById('alta-alert');
+
+    if (!serie || !inv){
+      box.innerHTML = alertHtmlWarn('El número de serie y el número de inventario son obligatorios.');
+      return;
+    }
+    if (!unidad || !area || !responsable || !motivo){
+      box.innerHTML = alertHtmlWarn('Unidad médica, área solicitante, responsable propuesto y motivo del alta son obligatorios.');
+      return;
+    }
+    if (seriesExistentes.includes(serie)){
+      box.innerHTML = `
+        <div class="alert warn">
+          ${icon('alert-triangle',16)}
+          <div style="flex:1;">
+            <p style="margin:0;">El equipo ${serie} ya se encuentra registrado en el inventario. ¿Deseas actualizar su información en lugar de darlo de alta?</p>
+            <div class="actions">
+              <button class="primary" onclick="irActualizar('${serie}')">Sí, actualizar</button>
+              <button onclick="document.getElementById('alta-alert').innerHTML=''">No, cancelar</button>
+            </div>
+          </div>
+        </div>`;
+      return;
+    }
+    const nota = resguardo ? ' Se generó la solicitud de resguardo correspondiente.' : '';
+    box.innerHTML = alertHtmlOk(`Equipo ${serie} dado de alta correctamente.${nota}`);
+  }
+
+  // ---------- ACTUALIZACION ----------
+  function guardarActualizacion(){
+    const serie = document.getElementById('act-serie').value.trim();
+    const box = document.getElementById('act-alert');
+
+    if (seriesExistentes.includes(serie)){
+      box.innerHTML = `
+        <div class="alert warn">
+          ${icon('alert-triangle',16)}
+          <div style="flex:1;">
+            <p style="margin:0;">El registro ${serie} ya se encuentra en el inventario. ¿Deseas actualizarlo con estos datos?</p>
+            <div class="actions">
+              <button class="primary" onclick="confirmarActualizacion('${serie}')">Sí, actualizar</button>
+              <button onclick="document.getElementById('act-alert').innerHTML=''">No, cancelar</button>
+            </div>
+          </div>
+        </div>`;
+    } else {
+      box.innerHTML = alertHtmlOk(`Registro ${serie} guardado como nuevo alta en el inventario.`);
+    }
+  }
+  function confirmarActualizacion(serie){
+    document.getElementById('act-alert').innerHTML = alertHtmlOk(`Registro ${serie} actualizado correctamente.`);
+  }
+
+  // ---------- BAJA ----------
+  const motivosConEvidencia = ["Daño", "Siniestro", "Robo", "Extravío", "Sustitución"];
+  document.getElementById('baja-motivo').addEventListener('change', (e) => {
+    document.getElementById('baja-evidencia-wrap').style.display = motivosConEvidencia.includes(e.target.value) ? 'block' : 'none';
+  });
+
+  const equipoYaDeBaja = true;
+  function guardarBaja(){
+    const motivo = document.getElementById('baja-motivo').value;
+    const evidencia = document.getElementById('baja-evidencia').value.trim();
+    const box = document.getElementById('baja-alert');
+
+    if (!motivo){
+      box.innerHTML = alertHtmlWarn('El motivo de baja es obligatorio antes de guardar.');
+      return;
+    }
+    if (motivosConEvidencia.includes(motivo) && !evidencia){
+      box.innerHTML = alertHtmlWarn('Este motivo requiere adjuntar evidencia o folio de seguimiento.');
+      return;
+    }
+    if (equipoYaDeBaja){
+      box.innerHTML = `
+        <div class="alert warn">
+          ${icon('alert-triangle',16)}
+          <div style="flex:1;">
+            <p style="margin:0;">Este equipo ya se encuentra dado de baja. ¿Deseas actualizar el motivo y la evidencia con estos datos?</p>
+            <div class="actions">
+              <button class="danger" onclick="confirmarBaja()">Sí, actualizar</button>
+              <button onclick="document.getElementById('baja-alert').innerHTML=''">No, cancelar</button>
+            </div>
+          </div>
+        </div>`;
+    } else {
+      box.innerHTML = alertHtmlOk('Baja registrada correctamente.');
+    }
+  }
+  function confirmarBaja(){
+    document.getElementById('baja-alert').innerHTML = alertHtmlOk('Baja actualizada correctamente con el nuevo motivo y evidencia.');
+  }
+
+  // ---------- HISTORIAL ----------
+  const movimientosPorEquipo = {
+    "SN-48213": [
+      {fechaISO:"2026-07-16", fecha:"16/07/2026, 09:42", usuario:"aux.martinez.l", accion:"Actualización con cambios", desc:"Cambio de área de Consulta externa a Urgencias. Dato anterior: Consulta externa. Dato nuevo: Urgencias.", folio:"MOV-2026-04831", tipo:"cambio"},
+      {fechaISO:"2026-06-02", fecha:"02/06/2026, 08:15", usuario:"aux.martinez.l", accion:"Actualización sin cambios", desc:"Revisión física confirmada sin modificaciones al registro.", folio:"MOV-2026-03980", tipo:"sin_cambio"},
+      {fechaISO:"2026-03-14", fecha:"14/03/2026, 12:30", usuario:"aux.rios.p", accion:"Mantenimiento correctivo", desc:"Sustitución de fuente de poder por falla intermitente.", folio:"MOV-2026-02210", tipo:"mantenimiento"},
+      {fechaISO:"2026-01-05", fecha:"05/01/2026, 10:00", usuario:"aux.martinez.l", accion:"Alta / solicitud de ingreso", desc:"Ingreso del equipo a Hospital General, área Consulta externa.", folio:"MOV-2026-00042", tipo:"alta"}
+    ],
+    "SN-77190": [
+      {fechaISO:"2026-07-08", fecha:"08/07/2026, 11:20", usuario:"aux.rios.p", accion:"En revisión", desc:"Equipo enviado a revisión por reporte de lentitud.", folio:"MOV-2026-04710", tipo:"cambio"},
+      {fechaISO:"2026-02-11", fecha:"11/02/2026, 09:05", usuario:"aux.torres.a", accion:"Alta / solicitud de ingreso", desc:"Ingreso del equipo a UMF 12, área Administración.", folio:"MOV-2026-00810", tipo:"alta"}
+    ],
+    "SN-30021": [
+      {fechaISO:"2026-07-01", fecha:"01/07/2026, 15:40", usuario:"aux.torres.a", accion:"Solicitud de ingreso", desc:"Solicitud registrada, pendiente de autorización.", folio:"MOV-2026-04550", tipo:"alta"}
+    ],
+    "SN-11245": [
+      {fechaISO:"2026-06-29", fecha:"29/06/2026, 14:10", usuario:"aux.islas.m", accion:"Baja / desactivación", desc:"Baja por obsolescencia, equipo sustituido.", folio:"MOV-2026-04120", tipo:"cambio"},
+      {fechaISO:"2026-01-20", fecha:"20/01/2026, 09:00", usuario:"aux.islas.m", accion:"Alta / solicitud de ingreso", desc:"Ingreso del equipo a Hospital General, área Terapia intensiva.", folio:"MOV-2026-00230", tipo:"alta"}
+    ],
+    "SN-90876": [
+      {fechaISO:"2026-07-14", fecha:"14/07/2026, 10:30", usuario:"aux.perez.d", accion:"Actualización con cambios", desc:"Actualización de responsable. Dato anterior: J. Cruz. Dato nuevo: D. Pérez.", folio:"MOV-2026-04790", tipo:"cambio"}
+    ]
+  };
+  let serieHistorialActual = "SN-48213";
+
+  const tipoEstilo = {
+    "cambio": {bg:"var(--amber-bg)", text:"var(--amber-text)", icon:"edit"},
+    "sin_cambio": {bg:"var(--green-bg)", text:"var(--green-text)", icon:"check"},
+    "mantenimiento": {bg:"var(--blue-bg)", text:"var(--blue-text)", icon:"tool"},
+    "alta": {bg:"var(--imss-green-bg)", text:"var(--imss-green-dark)", icon:"plus"}
+  };
+
+  function renderTimeline(lista){
+    const timeline = document.getElementById('timeline');
+    timeline.innerHTML = '';
+    document.getElementById('hist-count').textContent = lista.length + (lista.length === 1 ? ' movimiento' : ' movimientos');
+
+    if (lista.length === 0){
+      timeline.innerHTML = '<p class="empty-msg">No hay movimientos en el rango seleccionado.</p>';
+      return;
+    }
+
+    lista.forEach((m, i) => {
+      const s = tipoEstilo[m.tipo];
+      const row = document.createElement('div');
+      row.className = 'timeline-row';
+      row.innerHTML = `
+        <div style="display:flex; flex-direction:column; align-items:center;">
+          <div class="timeline-dot" style="background:${s.bg}; color:${s.text};">${icon(s.icon,14)}</div>
+          ${i === lista.length - 1 ? '' : '<div class="timeline-line"></div>'}
+        </div>
+        <div class="timeline-content">
+          <div class="timeline-top">
+            <p class="accion">${m.accion}</p>
+            <p class="fecha">${m.fecha}</p>
+          </div>
+          <p class="timeline-desc">${m.desc}</p>
+          <p class="timeline-meta">${m.usuario} · ${m.folio}</p>
+        </div>
+      `;
+      timeline.appendChild(row);
+    });
+  }
+
+  function aplicarFiltroHistorial(){
+    const desde = document.getElementById('hist-desde').value;
+    const hasta = document.getElementById('hist-hasta').value;
+    const movimientos = movimientosPorEquipo[serieHistorialActual] || [];
+    const filtrados = movimientos.filter(m => {
+      if (desde && m.fechaISO < desde) return false;
+      if (hasta && m.fechaISO > hasta) return false;
+      return true;
+    });
+    renderTimeline(filtrados);
+  }
+  function limpiarFiltroHistorial(serie){
+    if (serie) serieHistorialActual = serie;
+    document.getElementById('hist-desde').value = '';
+    document.getElementById('hist-hasta').value = '';
+    renderTimeline(movimientosPorEquipo[serieHistorialActual] || []);
+  }
+  document.getElementById('hist-desde').addEventListener('change', aplicarFiltroHistorial);
+  document.getElementById('hist-hasta').addEventListener('change', aplicarFiltroHistorial);
+
+  // ---------- inicio ----------
+  hydrateIcons();
+  new MutationObserver(() => hydrateIcons()).observe(document.body, {childList:true, subtree:true});
+  renderInventoryTable();
+  renderTimeline(movimientosPorEquipo[serieHistorialActual]);
+</script>
+</body>
+</html>
